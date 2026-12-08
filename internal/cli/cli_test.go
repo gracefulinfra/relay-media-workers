@@ -128,8 +128,8 @@ func TestAudioProcessSteps(t *testing.T) {
 	inventoryFile, resultFile := filepath.Join(dir, "inventory.json"), filepath.Join(dir, "result.json")
 	h.ok("package", "--outputs", outputs, "--file", mp3, "--file", m4a, "--file", wave,
 		"--inventory-file", inventoryFile, "--result-file", resultFile)
-	inventory, _ := os.ReadFile(inventoryFile)
-	result, _ := os.ReadFile(resultFile)
+	inventory, _ := os.ReadFile(inventoryFile) //nolint:gosec // test scratch file
+	result, _ := os.ReadFile(resultFile)       //nolint:gosec // test scratch file
 	h.ok("report", "--status", "Succeeded", "--inventory", string(inventory), "--result", string(result))
 
 	if len(h.reports) != 1 || h.reports[0].Status != "succeeded" || h.reports[0].Attempt != 2 || len(h.reports[0].Outputs) != 2 {
