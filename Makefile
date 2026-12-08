@@ -2,12 +2,12 @@ SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
 NAME := relay-media-workers
-IMAGE ?= ghcr.io/gracefulinfra/$(NAME)
+IMAGE ?= ghcr.io/gracefulinfra/relay-media-audio
 COMMIT := $(shell git rev-parse HEAD 2>/dev/null || echo unknown)
 # renovate: datasource=github-releases depName=golangci/golangci-lint
 GOLANGCI_LINT_VERSION ?= 2.14.0
 
-.PHONY: help dev test lint vuln build image
+.PHONY: help dev test test-image lint vuln build image
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-8s %s\n", $$1, $$2}'
@@ -15,8 +15,11 @@ help: ## List targets
 dev: ## Local dev loop (pending)
 	@echo "PENDING: no local dev loop yet; it arrives with the first product prompt for this repo."
 
-test: ## Run unit tests with the race detector
+test: ## Run tests with the race detector (needs ffmpeg and ffprobe on PATH)
 	go test -race -count=1 ./...
+
+test-image: ## Run the tests in Docker against the ffmpeg that ships (what CI does)
+	docker build --target test .
 
 lint: ## golangci-lint (version-checked) and go vet
 	@golangci-lint version 2>/dev/null | grep -q "version $(GOLANGCI_LINT_VERSION)" || { \
