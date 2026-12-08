@@ -160,7 +160,7 @@ func (e env) run(ctx context.Context, args []string, stdout io.Writer) int {
 func (e env) reportInvalid(ctx context.Context, bad *audio.InvalidError) {
 	t, ok, err := callback.FromEnv(e.getenv)
 	if err == nil && ok {
-		err = t.Send(ctx, callback.Report{Status: "failed", Message: bad.Error()})
+		err = t.Send(ctx, callback.Report{Status: "failed", Message: bad.Error(), InvalidMedia: true})
 	}
 	if err != nil {
 		e.log.ErrorContext(ctx, "report invalid media", slog.Any("error", err))

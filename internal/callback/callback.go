@@ -32,6 +32,8 @@ type Report struct {
 	Outputs []Output        `json:"outputs,omitempty"`
 	Message string          `json:"message,omitempty"`
 	Result  json.RawMessage `json:"result,omitempty"`
+	// InvalidMedia marks a failure no retry can fix: the input itself is unusable.
+	InvalidMedia bool `json:"invalidMedia,omitempty"`
 }
 
 // Target is where and how to report.

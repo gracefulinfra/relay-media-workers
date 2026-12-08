@@ -167,7 +167,7 @@ func TestCorruptMasterFailsWithItsReason(t *testing.T) {
 	if code != ExitInvalid {
 		t.Fatalf("exit %d, want %d", code, ExitInvalid)
 	}
-	if len(h.reports) != 1 || h.reports[0].Status != "failed" || h.reports[0].Message == "" {
+	if len(h.reports) != 1 || h.reports[0].Status != "failed" || h.reports[0].Message == "" || !h.reports[0].InvalidMedia {
 		t.Fatalf("reports = %+v", h.reports)
 	}
 	t.Log(h.reports[0].Message)
