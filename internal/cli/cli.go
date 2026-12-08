@@ -134,6 +134,12 @@ func (e env) run(ctx context.Context, args []string, stdout io.Writer) int {
 	log := e.log.With(slog.String("step", args[0]))
 
 	result, err := steps[args[0]](e, ctx, o)
+	if err != nil && args[0] == "report" {
+		// The exit handler never fails the workflow: a lost report is recovered by relay-api's reconciler, and
+		// a failed handler would turn a successful run into a failed one.
+		log.ErrorContext(ctx, "report not delivered", slog.Any("error", err))
+		return ExitOK
+	}
 	if err != nil {
 		log.ErrorContext(ctx, "step failed", slog.Any("error", err))
 		var bad *audio.InvalidError

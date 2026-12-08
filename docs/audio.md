@@ -24,6 +24,8 @@ One subcommand per workflow step. Each reads from and writes to S3 by key and pr
 | 1 | the step failed (storage, tool, changed master) | retried |
 | 3 | the input is not usable audio; the reason has already been reported to the job | not retried |
 
+`report` always exits 0, so an undelivered callback never fails a workflow.
+
 Rejected: unreadable files, any decoder error, zero or unknown duration, sample rates outside 8-192 kHz, more
 than 8 channels, codecs other than MP3, PCM, FLAC, AAC and Opus, and real video streams (cover art is fine).
 

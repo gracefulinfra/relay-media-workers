@@ -181,3 +181,11 @@ func TestChangedMasterIsRetriedNotRejected(t *testing.T) {
 		t.Fatalf("exit %d, reports %d", code, len(h.reports))
 	}
 }
+
+func TestUndeliveredReportDoesNotFailTheWorkflow(t *testing.T) {
+	h := newHarness(t)
+	h.vars["RELAY_CALLBACK_KEY"] = "wrong" // refused with 401
+	if code, _ := h.run("report", "--status", "Succeeded"); code != ExitOK || len(h.reports) != 0 {
+		t.Fatalf("exit %d, reports %d", code, len(h.reports))
+	}
+}
