@@ -1,8 +1,8 @@
-# syntax=docker/dockerfile:1
+# syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 # relay-media-audio: a static Go CLI and a minimal static ffmpeg on distroless. Base images are pinned by
 # digest (Renovate keeps them current); the ffmpeg and LAME sources are pinned by SHA-256.
 
-FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS ffmpeg
+FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS ffmpeg
 RUN apk add --no-cache build-base nasm pkgconf
 # Release tarball from ffmpeg.org; its signature was checked against the FFmpeg release key
 # FCF986EA15E6E293A5644F10B4322F04D67658D8 when this pin was written.
@@ -31,7 +31,7 @@ RUN tar -xf ffmpeg.tar.xz && cd ffmpeg-9.1 && ./configure \
       --enable-indev=lavfi \
     && make -j"$(nproc)" && make install
 
-FROM --platform=$BUILDPLATFORM golang:1.27.4-trixie@sha256:0265811751813d84b20ece57dc7af6c2f9832595c5e8dc3d138f05aca9f9bf28 AS build
+FROM --platform=$BUILDPLATFORM golang:1.27.5-trixie@sha256:37686fa81fa4501a1e0256f921bdf0a0bb0a6792a177a3f48800dad698666a3c AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
@@ -42,7 +42,7 @@ RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath \
       -o /out/relay-media-audio ./cmd/relay-media-audio
 
 # `docker build --target test .` runs the tests against the ffmpeg that ships.
-FROM golang:1.27.4-trixie@sha256:0265811751813d84b20ece57dc7af6c2f9832595c5e8dc3d138f05aca9f9bf28 AS test
+FROM golang:1.27.5-trixie@sha256:37686fa81fa4501a1e0256f921bdf0a0bb0a6792a177a3f48800dad698666a3c AS test
 COPY --from=ffmpeg /opt/ffmpeg/bin/ffmpeg /opt/ffmpeg/bin/ffprobe /usr/local/bin/
 WORKDIR /src
 COPY go.mod go.sum ./
@@ -50,7 +50,7 @@ RUN go mod download
 COPY . .
 RUN go test -race -count=1 ./...
 
-FROM gcr.io/distroless/static-debian13:nonroot@sha256:e2e927ec666bae08560abb3c55d0659eceabb657f56b6782ab500a9fc7f555e3
+FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
 COPY --from=ffmpeg /opt/ffmpeg/bin/ffmpeg /opt/ffmpeg/bin/ffprobe /usr/local/bin/
 COPY --from=build /out/relay-media-audio /usr/local/bin/relay-media-audio
 ENV PATH=/usr/local/bin
